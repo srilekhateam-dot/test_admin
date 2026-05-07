@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NutriPlan — Admin Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --teal:#1a9e8f; --teal-light:#e6f7f5; --teal-dark:#14786c;
+    --bg:#f5f6f8; --white:#fff; --text:#1c2230;
+    --muted:#6b7280; --border:#e2e5ea;
+    --card-shadow:0 2px 16px rgba(0,0,0,0.07);
+    --radius:16px; --radius-sm:10px;
+    --red:#dc2626; --red-light:#fef2f2;
+    --amber:#f59e0b; --amber-light:#fffbeb;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.6;min-height:100vh;}
+  nav{position:sticky;top:0;z-index:100;background:#1c2230;border-bottom:1px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:58px;}
+  .nav-brand{font-family:'Fraunces',serif;font-size:1.2rem;color:#fff;font-weight:600;text-decoration:none;}
+  .nav-brand em{color:var(--teal);font-style:normal;}
+  .nav-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:20px;margin-left:8px;text-transform:uppercase;}
+  .nav-right{display:flex;align-items:center;gap:12px;color:#fff;font-size:13px;}
+  .nav-email{color:#aaa;font-size:12px;}
+  .btn-out{padding:6px 14px;border:1px solid #444;border-radius:20px;background:transparent;color:#fff;font-size:12px;cursor:pointer;}
+  .btn-out:hover{background:var(--red);border-color:var(--red);}
+  
+  .page-wrap{max-width:1200px;margin:0 auto;padding:28px 20px 80px;}
+  
+  /* Access Denied */
+  .access-denied{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:50px 30px;text-align:center;max-width:500px;margin:60px auto;}
+  .access-denied .icon{font-size:3.5rem;margin-bottom:16px;}
+  .access-denied h2{font-family:'Fraunces',serif;font-size:1.4rem;margin-bottom:10px;}
+  .access-denied p{color:var(--muted);font-size:14px;margin-bottom:20px;}
+  
+  /* Login card */
+  .login-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:30px;max-width:420px;margin:40px auto;border:1px solid var(--border);}
+  .login-card h2{font-family:'Fraunces',serif;font-size:1.2rem;margin-bottom:4px;}
+  .login-card .sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+  .fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+  .fg label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);}
+  .fg input{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;background:var(--bg);outline:none;font-family:inherit;}
+  .fg input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(26,158,143,0.12);background:#fff;}
+  .btn{display:block;width:100%;border:none;border-radius:var(--radius-sm);padding:12px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;}
+  .btn-p{background:var(--teal);color:#fff;}
+  .btn-p:hover{background:var(--teal-dark);}
+  .err-box{display:none;font-size:12px;color:var(--red);background:var(--red-light);padding:8px 12px;border-radius:8px;margin-bottom:10px;}
+  .admin-list-hint{font-size:11px;color:var(--muted);background:var(--bg);padding:10px 12px;border-radius:8px;margin-bottom:14px;line-height:1.6;}
+  .admin-list-hint strong{color:var(--teal-dark);display:block;margin-bottom:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.5px;}
+  
+  /* Stats bar */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .stat-card{background:var(--white);border-radius:var(--radius-sm);border:1px solid var(--border);padding:18px;}
+  .stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+  .stat-val{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:600;color:var(--teal);line-height:1;}
+  .stat-card.red .stat-val{color:var(--red);}
+  .stat-card.amber .stat-val{color:var(--amber);}
+  .stat-card.dark .stat-val{color:var(--text);}
+  
+  /* Tabs */
+  .tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--white);padding:6px;border-radius:50px;border:1px solid var(--border);width:fit-content;}
+  .tab{padding:8px 20px;border-radius:50px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+  .tab.active{background:var(--teal);color:#fff;}
+  
+  /* Search */
+  .search-row{display:flex;gap:10px;margin-bottom:16px;align-items:center;}
+  .search-input{flex:1;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;background:#fff;outline:none;font-family:inherit;}
+  .search-input:focus{border-color:var(--teal);}
+  
+  /* Account groups */
+  .account-group{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--border);margin-bottom:16px;overflow:hidden;}
+  .account-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;user-select:none;transition:background 0.15s;}
+  .account-header:hover{background:var(--teal-light);}
+  .account-header.open{background:var(--teal-light);border-bottom:1px solid var(--border);}
+  .account-info{display:flex;align-items:center;gap:12px;}
+  .acct-av{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;}
+  .acct-email{font-weight:600;font-size:14px;color:var(--text);}
+  .acct-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .acct-counts{display:flex;gap:8px;align-items:center;}
+  .count-pill{padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;}
+  .count-pill.active{background:var(--teal-light);color:var(--teal-dark);}
+  .count-pill.deleted{background:var(--red-light);color:var(--red);}
+  .chevron{font-size:13px;color:var(--muted);transition:transform 0.3s;margin-left:6px;}
+  .account-header.open .chevron{transform:rotate(180deg);}
+  .account-body{display:none;padding:8px 10px 14px;background:#fafbfc;}
+  .account-body.open{display:block;}
+  
+  /* Profile row */
+  .profile-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;transition:all 0.15s;}
+  .profile-row:hover{border-color:var(--teal);box-shadow:0 2px 8px rgba(26,158,143,0.08);}
+  .profile-row.deleted{background:var(--red-light);border-color:#fca5a5;}
+  .pr-av{width:34px;height:34px;border-radius:50%;background:var(--teal-light);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+  .pr-info{flex:1;min-width:0;}
+  .pr-name{font-weight:600;font-size:13.5px;color:var(--text);}
+  .pr-meta{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap;}
+  .pr-tags{display:flex;gap:5px;flex-wrap:wrap;}
+  .mini-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+  .mini-tag.self{background:var(--teal-light);color:var(--teal-dark);}
+  .mini-tag.other{background:#fef3e6;color:#92400e;}
+  .mini-tag.deleted{background:var(--red-light);color:var(--red);font-weight:800;}
+  .pr-view{padding:5px 12px;border:1.5px solid var(--teal);border-radius:20px;background:transparent;color:var(--teal);font-size:11.5px;font-weight:600;cursor:pointer;flex-shrink:0;}
+  .pr-view:hover{background:var(--teal);color:#fff;}
+  
+  /* Orphan submissions (no account) */
+  .orphan-list{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--border);padding:16px;}
+  
+  /* Loading */
+  .loading{text-align:center;padding:40px;color:var(--muted);}
+  .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  
+  /* Detail modal */
+  .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;z-index:999;padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:#fff;width:100%;max-width:680px;max-height:88vh;border-radius:16px;overflow-y:auto;display:flex;flex-direction:column;}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:2;}
+  .modal-head h3{font-family:'Fraunces',serif;font-size:1.15rem;}
+  .modal-close{cursor:pointer;font-size:20px;color:var(--muted);background:none;border:none;}
+  .modal-body{padding:20px 22px;flex:1;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;bottom:0;background:#fff;z-index:2;}
+  .modal-footer-left{display:flex;gap:8px;align-items:center;}
+  .btn-dl-profile{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #16a34a;color:#16a34a;background:transparent;flex-shrink:0;display:flex;align-items:center;gap:4px;}
+  .btn-dl-profile:hover{background:#16a34a;color:#fff;}
+  .btn-dl-all{padding:10px 18px;border:1.5px solid #16a34a;border-radius:var(--radius-sm);background:transparent;color:#16a34a;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .btn-dl-all:hover{background:#16a34a;color:#fff;}
+  .btn-del-submission{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--red);color:var(--red);background:transparent;font-family:inherit;display:flex;align-items:center;gap:6px;}
+  .btn-del-submission:hover{background:var(--red);color:#fff;}
+  .btn-del-permanent{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;color:#fff;background:var(--red);font-family:inherit;display:flex;align-items:center;gap:6px;}
+  .btn-del-permanent:hover{background:#b91c1c;}
+  .btn-modal-close{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);color:var(--muted);background:#fff;font-family:inherit;}
+  .btn-modal-close:hover{background:var(--bg);}
+  .d-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+  .mc{background:var(--bg);border-radius:var(--radius-sm);padding:14px;text-align:center;border:1px solid var(--border);}
+  .mc-l{font-size:9.5px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+  .mc-v{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:600;color:var(--teal);line-height:1;}
+  .ds{margin-bottom:18px;}
+  .dst{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--teal);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--teal-light);}
+  .dr{display:flex;gap:8px;margin-bottom:5px;font-size:13px;}
+  .dk{font-weight:600;color:var(--text);min-width:140px;flex-shrink:0;font-size:12.5px;}
+  .dv{color:var(--muted);font-size:12.5px;}
+  .del-banner{background:var(--red-light);border:1.5px solid #fca5a5;border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;color:var(--red);font-size:13px;font-weight:600;}
+  
+  /* Block / Restrict */
+  .btn-block{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--red);color:var(--red);background:transparent;flex-shrink:0;}
+  .btn-block:hover{background:var(--red);color:#fff;}
+  .btn-unblock{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--teal);color:var(--teal);background:transparent;flex-shrink:0;}
+  .btn-unblock:hover{background:var(--teal);color:#fff;}
+  .btn-del-account{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--red);color:var(--red);background:transparent;flex-shrink:0;}
+  .btn-del-account:hover{background:var(--red);color:#fff;}
+  .acct-blocked-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:var(--red-light);color:var(--red);border:1px solid #fca5a5;letter-spacing:0.5px;text-transform:uppercase;}
+
+  /* Settings tab */
+  .settings-section{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--border);padding:24px;margin-bottom:20px;}
+  .settings-section h3{font-family:'Fraunces',serif;font-size:1.05rem;margin-bottom:4px;}
+  .settings-section p{font-size:13px;color:var(--muted);margin-bottom:18px;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);gap:12px;}
+  .toggle-info{flex:1;}
+  .toggle-info strong{display:block;font-size:14px;margin-bottom:2px;}
+  .toggle-info span{font-size:12.5px;color:var(--muted);}
+  .toggle-switch{position:relative;width:50px;height:26px;flex-shrink:0;}
+  .toggle-switch input{opacity:0;width:0;height:0;}
+  .toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:26px;transition:0.3s;}
+  .toggle-slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+  input:checked + .toggle-slider{background:var(--red);}
+  input:checked + .toggle-slider:before{transform:translateX(24px);}
+  .toggle-status{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-top:8px;padding:4px 10px;border-radius:20px;display:inline-block;}
+  .toggle-status.open{background:var(--teal-light);color:var(--teal-dark);}
+  .toggle-status.closed{background:var(--red-light);color:var(--red);}
+
+  /* Restricted users list */
+  .restricted-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1.5px solid #fca5a5;border-radius:var(--radius-sm);margin-bottom:8px;background:var(--red-light);}
+  .restricted-av{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+  .restricted-info{flex:1;min-width:0;}
+  .restricted-email{font-weight:600;font-size:13.5px;color:var(--text);}
+  .restricted-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+
+  /* Add-restrict form */
+  .restrict-form{display:flex;gap:8px;margin-bottom:16px;}
+  .restrict-form input{flex:1;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;background:#fff;outline:none;font-family:inherit;}
+  .restrict-form input:focus{border-color:var(--red);}
+  .btn-restrict-add{padding:10px 18px;border:none;border-radius:var(--radius-sm);background:var(--red);color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;}
+  .btn-restrict-add:hover{background:#b91c1c;}
+
+  /* ── Comments in admin ── */
+  .cmt-item{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:10px;transition:all 0.15s;}
+  .cmt-item:hover{border-color:var(--teal);}
+  .cmt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}
+  .cmt-meta{display:flex;align-items:center;gap:8px;}
+  .cmt-av{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+  .cmt-name{font-weight:700;font-size:13px;color:var(--text);}
+  .cmt-phone{font-size:11.5px;color:var(--muted);}
+  .cmt-time{font-size:11px;color:var(--muted);white-space:nowrap;}
+  .cmt-cat{display:inline-block;background:var(--teal-light);color:var(--teal-dark);border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700;margin-bottom:6px;}
+  .cmt-text{font-size:13.5px;color:#374151;line-height:1.6;}
+  .cmt-actions{display:flex;gap:6px;margin-top:10px;align-items:center;}
+  .cmt-del-btn{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #fca5a5;color:var(--red);background:transparent;font-family:inherit;}
+  .cmt-del-btn:hover{background:var(--red);color:#fff;}
+  .cmt-reply-btn{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--teal);color:var(--teal);background:transparent;font-family:inherit;display:flex;align-items:center;gap:4px;}
+  .cmt-reply-btn:hover{background:var(--teal);color:#fff;}
+
+  /* ── Inline Reply Box ── */
+  .cmt-reply-box{margin-top:12px;border-top:1.5px dashed var(--border);padding-top:12px;display:none;animation:fadeIn 0.2s ease;}
+  .cmt-reply-box.open{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+  .cmt-reply-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--teal-dark);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .cmt-reply-label::before{content:'↩';font-size:13px;}
+  .cmt-reply-to{font-size:11.5px;color:var(--muted);margin-bottom:8px;background:var(--teal-light);padding:6px 10px;border-radius:6px;border-left:3px solid var(--teal);}
+  .cmt-reply-account-select{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;font-family:inherit;background:#fff;outline:none;margin-bottom:8px;color:var(--text);}
+  .cmt-reply-account-select:focus{border-color:var(--teal);}
+  .cmt-reply-subject{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;font-family:inherit;background:#fff;outline:none;margin-bottom:8px;}
+  .cmt-reply-subject:focus{border-color:var(--teal);}
+  .cmt-reply-textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;font-family:inherit;background:#fff;outline:none;min-height:80px;resize:vertical;line-height:1.5;}
+  .cmt-reply-textarea:focus{border-color:var(--teal);}
+  .cmt-reply-actions{display:flex;gap:8px;margin-top:8px;align-items:center;}
+  .cmt-reply-send{padding:7px 18px;border:none;border-radius:8px;background:var(--teal);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .cmt-reply-send:hover{background:var(--teal-dark);}
+  .cmt-reply-cancel{padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .cmt-reply-cancel:hover{background:var(--bg);}
+  .cmt-reply-ok{font-size:12px;color:#065f46;background:#ecfdf5;padding:6px 12px;border-radius:6px;font-weight:600;display:none;}
+
+  /* Previous admin replies shown under comment */
+  .cmt-admin-replies{margin-top:10px;}
+  .cmt-admin-reply-item{background:var(--teal-light);border:1.5px solid #a7f3d0;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:6px;position:relative;}
+  .cmt-admin-reply-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  .cmt-admin-reply-by{font-size:10.5px;font-weight:700;color:var(--teal-dark);text-transform:uppercase;letter-spacing:0.5px;}
+  .cmt-admin-reply-time{font-size:10px;color:var(--muted);}
+  .cmt-admin-reply-subj{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;}
+  .cmt-admin-reply-body{font-size:12.5px;color:#374151;line-height:1.5;}
+  .cmt-admin-reply-del{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #fca5a5;color:var(--red);background:#fff;font-family:inherit;opacity:0.7;}
+  .cmt-admin-reply-del:hover{opacity:1;background:var(--red);color:#fff;border-color:var(--red);}
+
+  /* ── Messages tab ── */
+  .msg-compose{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--border);padding:22px;margin-bottom:18px;}
+  .msg-compose h3{font-family:'Fraunces',serif;font-size:1.05rem;margin-bottom:4px;}
+  .msg-compose p{font-size:13px;color:var(--muted);margin-bottom:16px;}
+  .msg-target-select{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;font-family:inherit;background:#fff;outline:none;width:100%;margin-bottom:10px;}
+  .msg-target-select:focus{border-color:var(--teal);}
+  .msg-profile-select{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;font-family:inherit;background:#fff;outline:none;width:100%;margin-bottom:10px;display:none;}
+  .msg-profile-select.visible{display:block;}
+  .msg-subject-input{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;font-family:inherit;background:#fff;outline:none;width:100%;margin-bottom:10px;}
+  .msg-subject-input:focus{border-color:var(--teal);}
+  .msg-body-input{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-size:14px;font-family:inherit;background:#fff;outline:none;width:100%;min-height:100px;resize:vertical;margin-bottom:12px;line-height:1.6;}
+  .msg-body-input:focus{border-color:var(--teal);}
+  .btn-send-msg{padding:10px 24px;border:none;border-radius:var(--radius-sm);background:var(--teal);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .btn-send-msg:hover{background:var(--teal-dark);}
+  .msg-sent-ok{display:none;font-size:12.5px;color:#065f46;background:#ecfdf5;padding:9px 14px;border-radius:8px;margin-top:10px;font-weight:600;}
+  
+  .msg-history{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--border);padding:22px;}
+  .msg-history h3{font-family:'Fraunces',serif;font-size:1.05rem;margin-bottom:4px;}
+  .msg-history-sub{font-size:13px;color:var(--muted);margin-bottom:16px;}
+  .msg-filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .msg-filter-btn{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);font-family:inherit;transition:all 0.2s;}
+  .msg-filter-btn.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .msg-item{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:10px;background:#fff;transition:all 0.15s;}
+  .msg-item:hover{border-color:var(--teal);box-shadow:0 2px 8px rgba(26,158,143,0.08);}
+  .msg-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}
+  .msg-item-to{font-weight:700;font-size:13px;color:var(--text);}
+  .msg-item-time{font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+  .msg-item-subject{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;}
+  .msg-item-body{font-size:12.5px;color:var(--muted);line-height:1.5;white-space:pre-wrap;}
+  .msg-item-profile-tag{display:inline-flex;align-items:center;gap:4px;background:var(--teal-light);color:var(--teal-dark);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:6px;}
+  .msg-delete-btn{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #fca5a5;color:var(--red);background:var(--red-light);font-family:inherit;margin-top:8px;}
+  .msg-delete-btn:hover{background:var(--red);color:#fff;}
+
+  @media(max-width:640px){
+    .stats-grid{grid-template-columns:1fr 1fr;}
+    .d-grid{grid-template-columns:1fr;}
+    .dk{min-width:110px;}
+    nav{padding:0 14px;}
+    .nav-email{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Nutri<em>Plan</em><span class="nav-badge">Admin</span></a>
+  <div class="nav-right" id="nav-right">
+    <span class="nav-email" id="nav-email"></span>
+    <button class="btn-out" id="btn-signout" onclick="doSignOut()" style="display:none;">Sign Out</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- Login -->
+  <div id="login-view" class="login-card" style="display:none;">
+    <h2>Admin Sign In</h2>
+    <div class="sub">Restricted access. Admin credentials required.</div>
+    
+    <div class="fg">
+      <label>Admin Email</label>
+      <input type="email" id="ad-email" placeholder="admin@example.com" autocomplete="email"/>
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="ad-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doSignIn()"/>
+    </div>
+    <div class="err-box" id="ad-err"></div>
+    <button class="btn btn-p" onclick="doSignIn()">Sign In →</button>
+  </div>
+
+  <!-- Access Denied -->
+  <div id="denied-view" class="access-denied" style="display:none;">
+    <div class="icon">🚫</div>
+    <h2>Access Denied</h2>
+    <p>You do not have admin privileges. This portal is restricted to authorised admin accounts only.</p>
+    <button class="btn btn-p" style="max-width:200px;margin:0 auto;" onclick="doSignOut()">Sign Out</button>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-view" style="display:none;">
+
+    <h1 style="font-family:'Fraunces',serif;font-size:1.6rem;font-weight:600;margin-bottom:4px;">Admin Dashboard</h1>
+    <p style="color:var(--muted);font-size:13.5px;margin-bottom:24px;">Manage all user accounts, profiles, and submissions.</p>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card dark"><div class="stat-label">Total Accounts</div><div class="stat-val" id="stat-accounts">—</div></div>
+      <div class="stat-card"><div class="stat-label">Active Profiles</div><div class="stat-val" id="stat-active">—</div></div>
+      <div class="stat-card red"><div class="stat-label">Deleted by Users</div><div class="stat-val" id="stat-deleted">—</div></div>
+      <div class="stat-card amber"><div class="stat-label">Orphan (No Account)</div><div class="stat-val" id="stat-orphan">—</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" data-tab="accounts" onclick="switchTab('accounts')">By Account</div>
+      <div class="tab" data-tab="deleted" onclick="switchTab('deleted')">Deleted Profiles</div>
+      <div class="tab" data-tab="orphans" onclick="switchTab('orphans')">Orphan Submissions</div>
+      <div class="tab" data-tab="restricted" onclick="switchTab('restricted')">🚫 Restricted</div>
+     
+      
+      <div class="tab" data-tab="comments" onclick="switchTab('comments')">💬 Comments</div>
+      <div class="tab" data-tab="messages" onclick="switchTab('messages')">✉️ Messages</div>
+       <div class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-row">
+      <input type="text" class="search-input" id="search-input" placeholder="Search by email, name, or user ID…" oninput="renderCurrentTab()"/>
+      <button class="btn btn-p" style="width:auto;padding:10px 20px;" onclick="refreshAll()">🔄 Refresh</button>
+      <button class="btn-dl-all" onclick="downloadAllProfiles()" title="Download all profiles as one Excel sheet (horizontal)">⬇ Download All</button>
+    </div>
+
+    <!-- Content area -->
+    <div id="content-area">
+      <div class="loading"><div class="spinner"></div>Loading data…</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Profile detail modal -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title">Profile Details</h3>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- Delete Account Confirmation Modal -->
+<div class="modal-overlay" id="del-acct-modal" style="z-index:1200;">
+  <div class="modal-box" style="max-width:460px;width:94%;">
+    <div class="modal-head" style="border-bottom:2px solid var(--red-light);">
+      <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;color:var(--red);display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.4rem;">⚠️</span> Delete Account
+      </h3>
+      <button class="modal-close" onclick="closeDeleteAccountModal()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:22px;">
+      <div style="background:var(--red-light);border:1.5px solid #fca5a5;border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:18px;">
+        <div style="font-weight:700;color:var(--red);font-size:13.5px;margin-bottom:4px;">This action cannot be undone.</div>
+        <div style="font-size:13px;color:#7f1d1d;line-height:1.7;">
+          You are about to permanently delete:<br/>
+          <strong id="del-acct-email-display" style="font-size:14px;"></strong>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text);margin-bottom:16px;line-height:1.8;">
+        The following will be <strong>permanently erased from Firestore:</strong>
+        <ul style="margin:8px 0 0 18px;color:#374151;line-height:2;">
+          <li>The account record</li>
+          <li id="del-acct-profile-count-line">All linked profile submissions</li>
+          <li>All entries in the account's profiles sub-collection</li>
+        </ul>
+      </div>
+      <div style="background:#fef9ec;border:1.5px solid #fde68a;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:20px;font-size:12.5px;color:#92400e;">
+        💡 <strong>Tip:</strong> If you only want to prevent sign-in, use the <em>Block</em> button instead — the account data will be preserved.
+      </div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:8px;">Type <span style="background:#fef2f2;color:var(--red);padding:2px 8px;border-radius:4px;font-family:monospace;">DELETE</span> to confirm:</div>
+      <input type="text" id="del-acct-confirm-input" placeholder='Type DELETE to confirm'
+        style="width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;font-family:inherit;background:var(--bg);outline:none;margin-bottom:16px;"
+        oninput="checkDelAcctInput(this)"
+        onpaste="setTimeout(()=>checkDelAcctInput(this),0)"/>
+      <div style="display:flex;gap:10px;">
+        <button id="del-acct-confirm-btn" onclick="executeDeleteAccount()"
+          style="flex:1;padding:11px;border:none;border-radius:var(--radius-sm);background:#ccc;color:#fff;font-size:14px;font-weight:700;cursor:not-allowed;font-family:inherit;transition:background 0.2s;"
+          disabled>
+          🗑️ Delete Permanently
+        </button>
+        <button onclick="closeDeleteAccountModal()"
+          style="flex:1;padding:11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp, addDoc, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC5U_ZtL6ki_LnOS-L6U0jIkWj3vVny1XQ",
+  authDomain: "nutriplan-65582.firebaseapp.com",
+  projectId: "nutriplan-65582",
+  storageBucket: "nutriplan-65582.firebasestorage.app",
+  messagingSenderId: "851509980462",
+  appId: "1:851509980462:web:b18af741addba334ca1ebf",
+  measurementId: "G-2XZZ9YW5FJ"
+};
+
+// ─── AUTHORISED ADMIN EMAILS ──────────────────────────────
+const ADMIN_EMAILS = [
+  "srilekhanalla7@gmail.com",
+  "companymail@bbsscyberlink.com",
+  "srilekhateam@bbsscyberlink.com",
+  "himabinduteam@bbsscyberlink.com",
+  "satyachegondi9@gmail.com",
+  "lathateam@bbsscyberlink.com",
+  "vasuteam@bbsscyberlink.com"
+];
+
+function isAdminEmail(email) {
+  if (!email) return false;
+  return ADMIN_EMAILS.includes(email.toLowerCase().trim());
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Data store
+let accountsData = [];
+let allSubmissions = {};
+let orphanSubmissions = [];
+let deletedProfiles = [];
+let restrictedUsers = [];
+let registrationClosed = false;
+let formSubmissionClosed = false;
+let currentTab = localStorage.getItem('np_admin_tab') || 'accounts';
+
+// ─── AUTH FLOW ────────────────────────────────────────────
+window.doSignIn = async () => {
+  const email = document.getElementById('ad-email').value.trim();
+  const pass = document.getElementById('ad-pass').value;
+  const err = document.getElementById('ad-err');
+  err.style.display = 'none';
+  
+  if (!isAdminEmail(email)) {
+    err.textContent = 'This email is not authorised for admin access.';
+    err.style.display = 'block';
+    return;
+  }
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    err.textContent = (e.code==='auth/invalid-credential'||e.code==='auth/wrong-password')
+      ? 'Incorrect password.' : e.message;
+    err.style.display = 'block';
+  }
+};
+
+window.doSignOut = async () => {
+  await fbSignOut(auth);
+  localStorage.removeItem('np_auth');
+};
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    document.getElementById('login-view').style.display = 'block';
+    document.getElementById('denied-view').style.display = 'none';
+    document.getElementById('admin-view').style.display = 'none';
+    document.getElementById('btn-signout').style.display = 'none';
+    document.getElementById('nav-email').textContent = '';
+    return;
+  }
+  if (!isAdminEmail(user.email)) {
+    document.getElementById('login-view').style.display = 'none';
+    document.getElementById('denied-view').style.display = 'block';
+    document.getElementById('admin-view').style.display = 'none';
+    document.getElementById('btn-signout').style.display = 'inline-block';
+    document.getElementById('nav-email').textContent = user.email;
+    return;
+  }
+  localStorage.setItem('np_auth','signed-in');
+  document.getElementById('login-view').style.display = 'none';
+  document.getElementById('denied-view').style.display = 'none';
+  document.getElementById('admin-view').style.display = 'block';
+  document.getElementById('btn-signout').style.display = 'inline-block';
+  document.getElementById('nav-email').textContent = user.email;
+  // Restore active tab highlight
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === currentTab));
+  await loadAllData();
+});
+
+// ─── LOAD DATA ────────────────────────────────────────────
+async function loadAllData() {
+  const area = document.getElementById('content-area');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div>Loading accounts & profiles…</div>';
+  
+  try {
+    const accountsSnap = await getDocs(collection(db, "accounts"));
+    accountsData = [];
+    for (const acctDoc of accountsSnap.docs) {
+      const acctData = acctDoc.data();
+      const uid = acctDoc.id;
+      const profilesSnap = await getDocs(collection(db, "accounts", uid, "profiles"));
+      const profiles = [];
+      profilesSnap.forEach(p => profiles.push({ ...p.data(), _profileDocId: p.id }));
+      accountsData.push({
+        uid,
+        email: acctData.email || '(no email)',
+        createdAt: acctData.createdAt,
+        profiles
+      });
+    }
+    
+    const subsSnap = await getDocs(collection(db, "submissions"));
+    allSubmissions = {};
+    orphanSubmissions = [];
+    deletedProfiles = [];
+    subsSnap.forEach(s => {
+      const d = s.data();
+      d._id = s.id;
+      allSubmissions[s.id] = d;
+      if (d.deletedByUser === true) deletedProfiles.push(d);
+      if (!d.accountUid) orphanSubmissions.push(d);
+    });
+
+    const knownUids = new Set(accountsData.map(a => a.uid));
+    const ghostMap = {};
+    Object.values(allSubmissions).forEach(sub => {
+      if (sub.accountUid && !knownUids.has(sub.accountUid)) {
+        if (!ghostMap[sub.accountUid]) {
+          ghostMap[sub.accountUid] = { uid: sub.accountUid, email: sub.email || '(no email)', createdAt: null, profiles: [], _ghost: true };
+        }
+        if (!sub.deletedByUser) {
+          ghostMap[sub.accountUid].profiles.push({ userId: sub._id, name: sub.name, _profileDocId: sub._id });
+        }
+      }
+    });
+    Object.values(ghostMap).forEach(g => accountsData.push(g));
+
+    for (const g of Object.values(ghostMap)) {
+      try {
+        await setDoc(doc(db, "accounts", g.uid), { email: g.email, createdAt: serverTimestamp(), _recovered: true }, { merge: true });
+      } catch(e) {}
+    }
+    
+    const totalActive = Object.values(allSubmissions).filter(s => !s.deletedByUser).length;
+    document.getElementById('stat-accounts').textContent = accountsData.length;
+    document.getElementById('stat-active').textContent = totalActive;
+    document.getElementById('stat-deleted').textContent = deletedProfiles.length;
+    document.getElementById('stat-orphan').textContent = orphanSubmissions.length;
+
+    const restrictedSnap = await getDocs(collection(db, "restrictedUsers"));
+    restrictedUsers = [];
+    restrictedSnap.forEach(r => restrictedUsers.push({ id: r.id, ...r.data() }));
+
+    try {
+      const settingsDoc = await getDoc(doc(db, "settings", "global"));
+      registrationClosed = settingsDoc.exists() ? !!settingsDoc.data().registrationClosed : false;
+      formSubmissionClosed = settingsDoc.exists() ? !!settingsDoc.data().formSubmissionClosed : false;
+    } catch(e) { registrationClosed = false; formSubmissionClosed = false; }
+    
+    renderCurrentTab();
+  } catch(e) {
+    area.innerHTML = `<div class="err-box" style="display:block;">Error loading data: ${e.message}<br/><small>Check Firestore rules allow admin reads.</small></div>`;
+  }
+}
+
+window.refreshAll = loadAllData;
+
+// ─── TABS ─────────────────────────────────────────────────
+window.switchTab = function(tab) {
+  currentTab = tab;
+  localStorage.setItem('np_admin_tab', tab);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  renderCurrentTab();
+};
+
+window.renderCurrentTab = function() {
+  if (currentTab === 'accounts') renderAccounts();
+  else if (currentTab === 'deleted') renderDeleted();
+  else if (currentTab === 'orphans') renderOrphans();
+  else if (currentTab === 'restricted') renderRestricted();
+  else if (currentTab === 'settings') renderSettings();
+  else if (currentTab === 'messages') renderMessages();
+  else if (currentTab === 'comments') renderAdminComments();
+};
+
+function getSearchQ() {
+  return (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+}
+
+function matchesSearch(text) {
+  const q = getSearchQ();
+  if (!q) return true;
+  return (text||'').toLowerCase().includes(q);
+}
+
+// ─── RENDER: BY ACCOUNT ──────────────────────────────────
+function renderAccounts() {
+  const area = document.getElementById('content-area');
+  const q = getSearchQ();
+  
+  const filtered = accountsData.filter(a => {
+    if (!q) return true;
+    if (a.email.toLowerCase().includes(q)) return true;
+    if (a.uid.toLowerCase().includes(q)) return true;
+    return a.profiles.some(p => (p.name||'').toLowerCase().includes(q) || (p.relName||'').toLowerCase().includes(q));
+  });
+  
+  if (filtered.length === 0) {
+    area.innerHTML = `<div style="background:#fff;border-radius:12px;padding:40px;text-align:center;color:var(--muted);">No accounts found${q?' matching "'+q+'"':''}</div>`;
+    return;
+  }
+  
+  area.innerHTML = filtered.map(acct => {
+    const initials = (acct.email[0]||'?').toUpperCase();
+    const activeProfiles = acct.profiles.filter(p => {
+      const sub = allSubmissions[p.userId];
+      return !sub || !sub.deletedByUser;
+    });
+    const activeCount = activeProfiles.length;
+  const deletedCount = deletedProfiles.filter(d => d.accountUid === acct.uid).length;
+const editedCount = acct.profiles.filter(p => {
+  const sub = allSubmissions[p.userId];
+  return sub && (sub.updatedAt || sub.adminUpdatedAt) && !sub.deletedByUser;
+}).length;
+    const isBlocked = restrictedUsers.some(r => r.email.toLowerCase() === acct.email.toLowerCase());
+    
+    const activeRows = acct.profiles
+      .filter(p => {
+        const sub = allSubmissions[p.userId];
+        // Exclude if submission is marked deleted by user
+        return !sub || !sub.deletedByUser;
+      })
+      .map(p => {
+        const sub = allSubmissions[p.userId] || {};
+        return buildProfileRow(p, sub, false);
+      }).join('');
+    
+    const deletedRows = deletedProfiles
+      .filter(d => d.accountUid === acct.uid)
+      .map(d => buildProfileRow(d, d, true))
+      .join('');
+    
+    const safeEmail = acct.email.toLowerCase();
+    const isSelf = auth.currentUser && auth.currentUser.email.toLowerCase() === safeEmail;
+    const blockBtn = (isSelf || safeEmail === '(no email)') ? '' : isBlocked
+      ? `<button class="btn-unblock" onclick="event.stopPropagation();unblockAccount('${safeEmail}')">Unblock</button>`
+      : `<button class="btn-block" onclick="event.stopPropagation();blockAccount('${safeEmail}')">Block</button>`;
+    
+    return `
+      <div class="account-group">
+        <div class="account-header" onclick="toggleAcct(this)">
+          <div class="account-info">
+            <div class="acct-av" style="${isBlocked?'background:var(--red);':''}">${initials}</div>
+            <div>
+              <div class="acct-email">${escapeHtml(acct.email)} ${isBlocked?'<span class="acct-blocked-badge">Blocked</span>':''}${acct._ghost?'<span class="acct-blocked-badge" style="background:#fef9c3;color:#854d0e;border-color:#fde047;">No Account Doc</span>':''}</div>
+              <div class="acct-meta">UID: ${acct.uid.slice(0,14)}…</div>
+            </div>
+          </div>
+          <div class="acct-counts">
+            <span class="count-pill active">${activeCount} active</span>
+           ${deletedCount>0?`<span class="count-pill deleted">${deletedCount} deleted</span>`:''}
+${editedCount>0?`<span class="count-pill" style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;">${editedCount} edited</span>`:''}
+            ${blockBtn}
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="account-body">
+          ${isBlocked ? '<div style="padding:8px 14px;font-size:12px;color:var(--red);font-weight:600;background:var(--red-light);border-radius:8px;margin-bottom:8px;">⛔ This account is currently blocked from signing in.</div>' : ''}
+          ${activeRows || '<div style="padding:12px;color:var(--muted);font-size:13px;text-align:center;">No active profiles</div>'}
+          ${deletedRows ? '<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--red);padding:10px 4px 6px;letter-spacing:0.6px;">🗑️ Deleted by User / Admin</div>'+deletedRows : ''}
+          ${!isSelf && safeEmail !== '(no email)' ? `
+          <div style="margin-top:14px;padding:12px 14px;border-top:1px dashed #fca5a5;background:#fff9f9;border-radius:0 0 var(--radius-sm) var(--radius-sm);">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--red);margin-bottom:8px;"></div>
+            <button class="btn-del-account" onclick="event.stopPropagation();openDeleteAccountModal('${acct.uid}','${escapeHtml(acct.email)}',${acct.profiles.length})">
+              🗑️ Delete This Account
+            </button>
+            <span style="font-size:11px;color:var(--muted);margin-left:10px;">Permanently removes account + all ${acct.profiles.length} profile(s)</span>
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.toggleAcct = function(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+};
+
+function buildProfileRow(profile, submission, isDeleted) {
+  const userId = profile.userId || profile._id;
+  const isForOther = (profile.forSelf === false) || (submission.plan_for_self === false);
+  const displayName = isForOther ? (profile.relName || submission.relName || submission.name) : (profile.name || submission.name);
+  const initials = (displayName||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const timestamp = submission.timestamp || profile.timestamp || '—';
+  const delAt = submission.deletedAt ? formatTs(submission.deletedAt) : '';
+  
+  return `
+    <div class="profile-row ${isDeleted?'deleted':''}">
+      <div class="pr-av">${initials}</div>
+      <div class="pr-info">
+        <div class="pr-name">${escapeHtml(displayName||'—')}</div>
+        <div class="pr-meta">
+          <span>${escapeHtml(timestamp)}</span>
+          ${submission.age?`<span>• Age ${submission.age}</span>`:''}
+          ${submission.gender?`<span>• ${submission.gender}</span>`:''}
+          <span class="pr-tags">
+            ${isForOther?`<span class="mini-tag other">${escapeHtml(profile.relation||submission.plan_other_relation||'Other')}</span>`:'<span class="mini-tag self">Self</span>'}
+            ${isDeleted?'<span class="mini-tag deleted">DELETED</span>':''}
+            ${!isDeleted&&submission.updatedAt?'<span class="mini-tag" style="background:#fef3e6;color:#92400e;">EDITED</span>':''}
+            ${!isDeleted&&submission.adminUpdatedAt?'<span class="mini-tag" style="background:#fffbeb;color:#b45309;">ADMIN UPDATED</span>':''}
+          </span>
+        </div>
+        ${isDeleted&&delAt?`<div style="font-size:10.5px;color:var(--red);margin-top:3px;">🗑️ Deleted on ${delAt}</div>`:''}
+      </div>
+      <button class="btn-dl-profile" onclick="event.stopPropagation();downloadProfileExcel('${userId}')" title="Download Excel for this profile">⬇ XLS</button>
+      <button class="pr-view" onclick="viewProfile('${userId}')">View</button>
+    </div>
+  `;
+}
+
+// ─── RENDER: DELETED ──────────────────────────────────────
+function renderDeleted() {
+  const area = document.getElementById('content-area');
+  const filtered = deletedProfiles.filter(d =>
+    matchesSearch(d.name) || matchesSearch(d.deletedByEmail) || matchesSearch(d._id)
+  );
+  
+  if (filtered.length === 0) {
+    area.innerHTML = `<div style="background:#fff;border-radius:12px;padding:40px;text-align:center;color:var(--muted);">No deleted profiles found.</div>`;
+    return;
+  }
+  
+  area.innerHTML = `<div class="orphan-list">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--red);margin-bottom:12px;">🗑️ Profiles Deleted by Users (${filtered.length})</div>
+    ${filtered.map(d => {
+      const isForOther = d.plan_for_self === false;
+      const displayName = isForOther ? (d.plan_other_name||d.name) : d.name;
+      const initials = (displayName||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const delAt = d.deletedAt ? formatTs(d.deletedAt) : '—';
+      return `
+        <div class="profile-row deleted">
+          <div class="pr-av">${initials}</div>
+          <div class="pr-info">
+            <div class="pr-name">${escapeHtml(displayName||'—')}</div>
+            <div class="pr-meta">
+              <span>Submitted: ${escapeHtml(d.timestamp||'—')}</span>
+              <span class="pr-tags">
+                <span class="mini-tag deleted">DELETED</span>
+                ${isForOther?`<span class="mini-tag other">${escapeHtml(d.plan_other_relation||'Other')}</span>`:'<span class="mini-tag self">Self</span>'}
+              </span>
+            </div>
+            <div style="font-size:10.5px;color:var(--red);margin-top:3px;">🗑️ Deleted on ${delAt} by ${escapeHtml(d.deletedByEmail||'unknown')}</div>
+          </div>
+          <button class="pr-view" onclick="viewProfile('${d._id}')">View</button>
+        </div>
+      `;
+    }).join('')}
+  </div>`;
+}
+
+// ─── RENDER: ORPHANS ──────────────────────────────────────
+function renderOrphans() {
+  const area = document.getElementById('content-area');
+  const filtered = orphanSubmissions.filter(s =>
+    matchesSearch(s.name) || matchesSearch(s.email) || matchesSearch(s.phone) || matchesSearch(s._id)
+  );
+  
+  if (filtered.length === 0) {
+    area.innerHTML = `<div style="background:#fff;border-radius:12px;padding:40px;text-align:center;color:var(--muted);">No orphan submissions found.</div>`;
+    return;
+  }
+  
+  area.innerHTML = `<div class="orphan-list">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--amber);margin-bottom:12px;">⚠️ Submissions Without Account (${filtered.length})</div>
+    ${filtered.map(d => {
+      const isForOther = d.plan_for_self === false;
+      const displayName = isForOther ? (d.plan_other_name||d.name) : d.name;
+      const initials = (displayName||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      return `
+        <div class="profile-row">
+          <div class="pr-av">${initials}</div>
+          <div class="pr-info">
+            <div class="pr-name">${escapeHtml(displayName||'—')}</div>
+            <div class="pr-meta">
+              <span>${escapeHtml(d.timestamp||'—')}</span>
+              ${d.phone?`<span>• 📞 ${escapeHtml(d.phone)}</span>`:''}
+              ${d.email?`<span>• ✉ ${escapeHtml(d.email)}</span>`:''}
+              <span class="pr-tags"><span class="mini-tag other">No Account</span></span>
+            </div>
+          </div>
+          <button class="pr-view" onclick="viewProfile('${d._id}')">View</button>
+        </div>
+      `;
+    }).join('')}
+  </div>`;
+}
+
+// ─── RESTRICTED USERS ─────────────────────────────────────
+function renderRestricted() {
+  const area = document.getElementById('content-area');
+  const q = getSearchQ();
+  const filtered = restrictedUsers.filter(r => !q || (r.email||'').toLowerCase().includes(q));
+  
+  area.innerHTML = `
+    <div class="settings-section">
+      <h3>🚫 Restricted Users</h3>
+      <p>Blocked users cannot sign in or submit new profiles. Add an email below to restrict access.</p>
+      <div class="restrict-form">
+        <input type="email" id="restrict-email-input" placeholder="user@example.com to restrict…" onkeydown="if(event.key==='Enter')addRestrictedUser()"/>
+        <button class="btn-restrict-add" onclick="addRestrictedUser()">+ Block User</button>
+      </div>
+      ${filtered.length === 0
+        ? `<div style="text-align:center;padding:30px;color:var(--muted);font-size:14px;">No restricted users${q ? ' matching "'+escapeHtml(q)+'"' : ''}.</div>`
+        : filtered.map(r => {
+            const initials = (r.email||'?')[0].toUpperCase();
+            return `
+              <div class="restricted-row">
+                <div class="restricted-av">${initials}</div>
+                <div class="restricted-info">
+                  <div class="restricted-email">${escapeHtml(r.email)}</div>
+                  <div class="restricted-meta">Restricted ${r.restrictedAt ? formatTs(r.restrictedAt) : '—'}${r.reason ? ' · Reason: '+escapeHtml(r.reason) : ''}</div>
+                </div>
+                <button class="btn-unblock" onclick="removeRestrictedUser('${escapeHtml(r.id)}')">Unblock</button>
+              </div>
+            `;
+          }).join('')
+      }
+    </div>
+  `;
+}
+
+window.addRestrictedUser = async function() {
+  const input = document.getElementById('restrict-email-input');
+  const email = (input?.value || '').trim().toLowerCase();
+  if (!email || !/\S+@\S+\.\S+/.test(email)) { alert('Enter a valid email address.'); return; }
+  if (auth.currentUser && auth.currentUser.email.toLowerCase() === email) { alert('You cannot restrict your own account.'); return; }
+  const docId = email.replace(/[@.]/g, '_');
+  try {
+    await setDoc(doc(db, "restrictedUsers", docId), { email, restrictedAt: serverTimestamp(), reason: '' });
+    if (!restrictedUsers.find(r => r.id === docId)) {
+      restrictedUsers.push({ id: docId, email, restrictedAt: null, reason: '' });
+    }
+    if (input) input.value = '';
+    renderRestricted();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.removeRestrictedUser = async function(docId) {
+  if (!confirm('Unblock this user? They will be able to sign in again.')) return;
+  try {
+    await deleteDoc(doc(db, "restrictedUsers", docId));
+    restrictedUsers = restrictedUsers.filter(r => r.id !== docId);
+    renderRestricted();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+// ─── SETTINGS TAB ─────────────────────────────────────────
+function renderSettings() {
+  const area = document.getElementById('content-area');
+  area.innerHTML = `
+    <div class="settings-section">
+      <h3>⚙️ Registration Settings</h3>
+      <p>Control whether new users can create accounts on NutriPlan. Existing users are not affected.</p>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Disable New Registrations</strong>
+          <span>When ON, new account creation is blocked. Users who try to register will see an error message.</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="reg-toggle" ${registrationClosed ? 'checked' : ''} onchange="toggleRegistration(this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div style="margin-top:10px;">
+        <span class="toggle-status ${registrationClosed ? 'closed' : 'open'}" id="reg-status-badge">
+          ${registrationClosed ? '🔒 Registrations Closed' : '✅ Registrations Open'}
+        </span>
+      </div>
+      <div id="reg-closed-info" style="display:${registrationClosed ? 'block' : 'none'};margin-top:14px;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:var(--radius-sm);padding:14px 16px;">
+        <div style="font-weight:700;color:var(--red);font-size:13px;margin-bottom:6px;">🔒 What users currently see:</div>
+        <ul style="font-size:12.5px;color:#7f1d1d;line-height:1.8;padding-left:18px;">
+          <li>The <strong>"Create Account"</strong> tab on the Profile page is greyed out and disabled.</li>
+          <li>A red banner says: <em>"New registrations are currently closed. Please try again later."</em></li>
+          <li>After submitting a diet form, the <strong>Create Account option is hidden</strong> — they can only Sign In to an existing account.</li>
+          <li>If they try to create an account via the form modal, they see: <em>"New registrations are currently closed."</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="settings-section" style="margin-top:0;">
+      <h3>📋 Form Submission Settings</h3>
+      <p>Control whether the diet plan submission form is open or closed. When closed, the form fields are hidden and replaced with a "Form Submissions Closed" message. Existing users retain full access to their profiles, messages, and all other pages.</p>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Close Form Submissions</strong>
+          <span>When ON, the diet plan form is hidden and users see a "submissions closed" notice instead.</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="form-toggle" ${formSubmissionClosed ? 'checked' : ''} onchange="toggleFormSubmission(this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div style="margin-top:10px;">
+        <span class="toggle-status ${formSubmissionClosed ? 'closed' : 'open'}" id="form-status-badge">
+          ${formSubmissionClosed ? '🔒 Form Submissions Closed' : '✅ Form Submissions Open'}
+        </span>
+      </div>
+    </div>
+
+  `;
+}
+
+window.toggleRegistration = async function(closed) {
+  try {
+    await setDoc(doc(db, "settings", "global"), { registrationClosed: closed }, { merge: true });
+    registrationClosed = closed;
+    const badge = document.getElementById('reg-status-badge');
+    if (badge) {
+      badge.className = 'toggle-status ' + (closed ? 'closed' : 'open');
+      badge.textContent = closed ? '🔒 Registrations Closed' : '✅ Registrations Open';
+    }
+    const info = document.getElementById('reg-closed-info');
+    if (info) info.style.display = closed ? 'block' : 'none';
+  } catch(e) {
+    alert('Failed to update setting: ' + e.message);
+    const el = document.getElementById('reg-toggle');
+    if (el) el.checked = !closed;
+  }
+};
+
+window.toggleFormSubmission = async function(closed) {
+  try {
+    await setDoc(doc(db, "settings", "global"), { formSubmissionClosed: closed }, { merge: true });
+    formSubmissionClosed = closed;
+    const badge = document.getElementById('form-status-badge');
+    if (badge) {
+      badge.className = 'toggle-status ' + (closed ? 'closed' : 'open');
+      badge.textContent = closed ? '🔒 Form Submissions Closed' : '✅ Form Submissions Open';
+    }
+  } catch(e) {
+    alert('Failed to update setting: ' + e.message);
+    const el = document.getElementById('form-toggle');
+    if (el) el.checked = !closed;
+  }
+};
+
+window.blockAccount = async function(email) {
+  if (!email || email === '(no email)') { alert('Cannot restrict this account.'); return; }
+  if (auth.currentUser && auth.currentUser.email.toLowerCase() === email.toLowerCase()) { alert('You cannot block your own account.'); return; }
+  if (!confirm(`Block "${email}"?\n\nThey will not be able to sign in.`)) return;
+  const docId = email.replace(/[@.]/g, '_');
+  try {
+    await setDoc(doc(db, "restrictedUsers", docId), { email, restrictedAt: serverTimestamp(), reason: '' });
+    if (!restrictedUsers.find(r => r.id === docId)) {
+      restrictedUsers.push({ id: docId, email, restrictedAt: null, reason: '' });
+    }
+    renderCurrentTab();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.unblockAccount = async function(email) {
+  if (!confirm(`Unblock "${email}"?\n\nThey will be able to sign in again.`)) return;
+  const docId = email.replace(/[@.]/g, '_');
+  try {
+    await deleteDoc(doc(db, "restrictedUsers", docId));
+    restrictedUsers = restrictedUsers.filter(r => r.id !== docId);
+    renderCurrentTab();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+// ─── DELETE ACCOUNT MODAL ────────────────────────────────
+let _delAcctUid = null;
+let _delAcctEmail = null;
+let _delAcctCount = 0;
+
+window.openDeleteAccountModal = function(uid, email, profileCount) {
+  if (auth.currentUser && auth.currentUser.uid === uid) {
+    alert('You cannot delete your own admin account.');
+    return;
+  }
+  _delAcctUid = uid;
+  _delAcctEmail = email;
+  _delAcctCount = profileCount;
+  document.getElementById('del-acct-email-display').textContent = email;
+  document.getElementById('del-acct-profile-count-line').textContent =
+    `All ${profileCount} profile submission(s) linked to this account`;
+  const inp = document.getElementById('del-acct-confirm-input');
+  inp.value = '';
+  inp.style.borderColor = '';
+  const btn = document.getElementById('del-acct-confirm-btn');
+  btn.disabled = true;
+  btn.style.background = '#ccc';
+  btn.style.cursor = 'not-allowed';
+  document.getElementById('del-acct-modal').classList.add('open');
+};
+
+window.closeDeleteAccountModal = function() {
+  document.getElementById('del-acct-modal').classList.remove('open');
+  _delAcctUid = null;
+  _delAcctEmail = null;
+};
+
+document.getElementById('del-acct-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteAccountModal();
+});
+
+window.checkDelAcctInput = function(inp) {
+  const btn = document.getElementById('del-acct-confirm-btn');
+  const isValid = inp.value.trim() === 'DELETE';
+  btn.disabled = !isValid;
+  btn.style.background = isValid ? 'var(--red)' : '#ccc';
+  btn.style.cursor = isValid ? 'pointer' : 'not-allowed';
+  inp.style.borderColor = inp.value.length > 0 ? (isValid ? 'var(--teal)' : '#fca5a5') : '';
+};
+
+window.executeDeleteAccount = async function() {
+  if (!_delAcctUid || !_delAcctEmail) return;
+  const uid = _delAcctUid;
+  const email = _delAcctEmail;
+  closeDeleteAccountModal();
+
+  const btn = document.getElementById('del-acct-confirm-btn');
+
+  try {
+    const acct = accountsData.find(a => a.uid === uid);
+    // Delete all linked submission docs
+    if (acct && acct.profiles.length > 0) {
+      for (const p of acct.profiles) {
+        const subId = p.userId || p._profileDocId;
+        if (subId) {
+          try { await deleteDoc(doc(db, "submissions", subId)); } catch(e) {}
+        }
+        try { await deleteDoc(doc(db, "accounts", uid, "profiles", subId || p.name)); } catch(e) {}
+      }
+    }
+    // Delete any allSubmissions entries for this account
+    for (const sid of Object.keys(allSubmissions)) {
+      if (allSubmissions[sid].accountUid === uid) {
+        try { await deleteDoc(doc(db, "submissions", sid)); } catch(e) {}
+        delete allSubmissions[sid];
+      }
+    }
+    // Delete the account doc itself
+    try { await deleteDoc(doc(db, "accounts", uid)); } catch(e) {}
+    // Remove from local data
+    accountsData = accountsData.filter(a => a.uid !== uid);
+    deletedProfiles = deletedProfiles.filter(d => d.accountUid !== uid);
+    orphanSubmissions = orphanSubmissions.filter(s => s.accountUid !== uid);
+    renderCurrentTab();
+  } catch(e) { alert('Error deleting account: ' + e.message); }
+};
+
+// ─── VIEW PROFILE MODAL ───────────────────────────────────
+let _modalUserId = null;
+
+window.viewProfile = async function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) { alert('Profile not found'); return; }
+  _modalUserId = userId;
+
+  document.getElementById('modal-title').textContent = d.name || 'Profile Details';
+  const body = document.getElementById('modal-body');
+  
+  const row = (k,v) => `<div class="dr"><span class="dk">${k}</span><span class="dv">${v||'—'}</span></div>`;
+  const tl = arr => {
+    if(!arr) return '<span style="color:var(--muted);">—</span>';
+    return arr.split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span style="background:var(--teal-light);color:var(--teal-dark);border-radius:14px;padding:2px 10px;font-size:11.5px;font-weight:600;margin:2px;display:inline-block;">${escapeHtml(s)}</span>`).join('');
+  };
+  
+  const isForOther = d.plan_for_self === false;
+  const delBanner = d.deletedByUser ? `
+    <div class="del-banner">
+      🗑️ This profile was deleted by the user on ${formatTs(d.deletedAt)}<br/>
+      <span style="font-weight:400;font-size:12px;">Deleted by: ${escapeHtml(d.deletedByEmail||'unknown')}</span>
+    </div>
+  ` : '';
+  
+  body.innerHTML = `
+    ${delBanner}
+    ${d.adminUpdatedAt ? `<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#92400e;">⚙️ <strong>Admin updated</strong> on ${formatTs(d.adminUpdatedAt)}${d.adminUpdatedBy?' by '+escapeHtml(d.adminUpdatedBy):''}</div>` : ''}
+
+    <!-- BMI Results -->
+    <div class="ds">
+      <div class="dst">📊 BMI Results</div>
+      <div class="d-grid">
+        <div class="mc"><div class="mc-l">BMI</div><div class="mc-v">${escapeHtml(d.bmi||'—')}</div><div style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.bmi_category||'')}</div></div>
+        <div class="mc"><div class="mc-l">Present Weight</div><div class="mc-v">${d.weight_kg?escapeHtml(d.weight_kg)+' kg':'—'}</div></div>
+        <div class="mc"><div class="mc-l">Ideal Weight</div><div class="mc-v" style="color:#60d394;">${escapeHtml(d.ideal_weight||'—')}</div><div style="font-size:10.5px;color:var(--muted);">Range: ${escapeHtml(d.ideal_range||'—')}</div></div>
+      </div>
+      <div class="d-grid" style="grid-template-columns:1fr 1fr;margin-top:8px;">
+        <div class="mc"><div class="mc-l">Target Weight</div><div class="mc-v">${escapeHtml(d.target_weight||'—')}</div></div>
+        <div class="mc"><div class="mc-l">${d.weight_direction==='loss'?'To Lose':d.weight_direction==='gain'?'To Gain':'Status'}</div><div class="mc-v">${escapeHtml(d.weight_change||'—')}</div></div>
+      </div>
+    </div>
+
+    <!-- Calorie Breakdown -->
+    <div class="ds">
+      <div class="dst">🔥 Calorie Breakdown</div>
+      <div class="d-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="mc" style="border-left:3px solid #5bc8f5;"><div class="mc-l">BMR</div><div class="mc-v" style="color:#5bc8f5;font-size:1.2rem;">${escapeHtml(d.bmr||'—')}</div><div style="font-size:10.5px;color:var(--muted);">kcal/day at rest</div></div>
+        <div class="mc" style="border-left:3px solid var(--teal);"><div class="mc-l">Maintenance</div><div class="mc-v" style="font-size:1.2rem;">${escapeHtml(d.maintenance_calories||'—')}</div><div style="font-size:10.5px;color:var(--muted);">kcal/day</div></div>
+      </div>
+      <div class="mc" style="background:linear-gradient(135deg,var(--teal),var(--teal-dark));border:none;margin:8px 0;text-align:center;padding:14px;">
+        <div class="mc-l" style="color:rgba(255,255,255,0.75);">⭐ Daily Calorie Target</div>
+        <div class="mc-v" style="color:#fff;font-size:1.8rem;">${escapeHtml(d.daily_calories||'—')}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.75);">kcal/day · ${escapeHtml(d.goal_rate_label||'goal')}</div>
+      </div>
+      <div class="d-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="mc" style="border-left:3px solid #f4a742;"><div class="mc-l">Timeline</div><div class="mc-v" style="color:#f4a742;font-size:1.1rem;">${d.timeline_days?escapeHtml(d.timeline_days)+' days':'—'}</div><div style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.timeline_label||'—')}</div></div>
+        <div class="mc" style="border-left:3px solid #a78bfa;"><div class="mc-l">After-Goal Maintenance</div><div class="mc-v" style="color:#a78bfa;font-size:1.1rem;">${escapeHtml(d.after_goal_calories||'—')}</div><div style="font-size:10.5px;color:var(--muted);">kcal/day at goal weight</div></div>
+      </div>
+    </div>
+
+    <!-- Body Fat -->
+    <div class="ds">
+      <div class="dst">🧬 Body Fat</div>
+      <div class="d-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="mc"><div class="mc-l">Body Fat %</div><div class="mc-v">${escapeHtml(d.body_fat||'—')}</div><div style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.body_fat_category||'')}</div></div>
+        <div class="mc"><div class="mc-l">Goal Rate</div><div class="mc-v" style="font-size:1rem;">${d.goal_rate?escapeHtml(d.goal_rate)+' kg/wk':'—'}</div><div style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.goal_rate_label||'')}</div></div>
+      </div>
+    </div>
+
+    <!-- Submission Info -->
+    <div class="ds">
+      <div class="dst">Submission Info</div>
+      ${row('User ID', userId)}
+      ${row('Submitted', d.timestamp)}
+      ${d.updatedAt ? row('Last Resubmitted', formatTs(d.updatedAt)) : ''}
+      ${row('Account UID', d.accountUid || '(none)')}
+      ${isForOther ? row('Plan For', escapeHtml(d.plan_other_name||'')+(d.plan_other_relation?' ('+d.plan_other_relation+')':'')) : row('Plan For', 'Self')}
+    </div>
+    <div class="ds">
+      <div class="dst">Personal Info</div>
+      ${row('Name', escapeHtml(d.name||''))}
+      ${row('Age', d.age?escapeHtml(d.age)+' yrs':'')}
+      ${row('Gender', escapeHtml(d.gender||''))}
+      ${row('Height', d.height_cm?escapeHtml(d.height_cm)+' cm':'')}
+      ${row('Weight', d.weight_kg?escapeHtml(d.weight_kg)+' kg':'')}
+      ${row('Waist', d.waist_cm?escapeHtml(d.waist_cm)+' cm':'')}
+      ${row('Neck', d.neck_cm?escapeHtml(d.neck_cm)+' cm':'')}
+      ${d.hip_cm?row('Hip',escapeHtml(d.hip_cm)+' cm'):''}
+      ${row('Activity', escapeHtml(d.activity||''))}
+      ${d.pregnant_lactating&&d.pregnant_lactating!=='No'?row('Pregnant/Lactating',escapeHtml(d.pregnant_lactating)):''}
+      ${d.phone?row('Phone', escapeHtml(d.phone)):''}
+      ${d.email?row('Email', escapeHtml(d.email)):''}
+    </div>
+    <div class="ds">
+      <div class="dst">Health</div>
+      <div class="dr"><span class="dk">Conditions</span><span class="dv">${tl(d.health_conditions)}</span></div>
+      ${d.allergies?`<div class="dr"><span class="dk">Allergies</span><span class="dv">${tl(d.allergies)}</span></div>`:''}
+    </div>
+    <div class="ds">
+      <div class="dst">Diet Preferences</div>
+      ${row('Diet', escapeHtml(d.diet_preference||''))}
+      ${d.num_curries ? row('Curries/Day', escapeHtml(d.num_curries)) : ''}
+      ${row('Eating Window', escapeHtml(d.eating_window||''))}
+      <div class="dr"><span class="dk">Meal Types</span><span class="dv">${tl(d.meal_types)}</span></div>
+    </div>
+    <div class="ds">
+      <div class="dst">Food Preferences</div>
+      ${d.morning_drinks?`<div class="dr"><span class="dk">Morning Drinks</span><span class="dv">${tl(d.morning_drinks)}</span></div>`:''}
+      ${d.nuts_seeds?`<div class="dr"><span class="dk">Nuts &amp; Seeds</span><span class="dv">${tl(d.nuts_seeds)}</span></div>`:''}
+      ${d.fruits?`<div class="dr"><span class="dk">Fruits</span><span class="dv">${tl(d.fruits)}</span></div>`:''}
+      ${d.vegetables?`<div class="dr"><span class="dk">Vegetables</span><span class="dv">${tl(d.vegetables)}</span></div>`:''}
+      ${d.sprouts?`<div class="dr"><span class="dk">Sprouts</span><span class="dv">${tl(d.sprouts)}</span></div>`:''}
+      ${d.milkshakes?`<div class="dr"><span class="dk">Milkshakes</span><span class="dv">${tl(d.milkshakes)}</span></div>`:''}
+      ${d.smoothies?`<div class="dr"><span class="dk">Smoothies</span><span class="dv">${tl(d.smoothies)}</span></div>`:''}
+      ${d.porridge_malt?`<div class="dr"><span class="dk">Porridge &amp; Malts</span><span class="dv">${tl(d.porridge_malt)}</span></div>`:''}
+      ${d.breakfast?`<div class="dr"><span class="dk">Breakfast</span><span class="dv">${tl(d.breakfast)}</span></div>`:''}
+      ${d.chutney?`<div class="dr"><span class="dk">Chutney</span><span class="dv">${tl(d.chutney)}</span></div>`:''}
+      ${d.powders_ghee?`<div class="dr"><span class="dk">Powders &amp; Ghee</span><span class="dv">${tl(d.powders_ghee)}</span></div>`:''}
+      ${d.non_veg?`<div class="dr"><span class="dk">Non-Veg</span><span class="dv">${tl(d.non_veg)}</span></div>`:''}
+      ${d.rice?`<div class="dr"><span class="dk">Rice</span><span class="dv">${tl(d.rice)}</span></div>`:''}
+      ${d.millets_grains?`<div class="dr"><span class="dk">Millets &amp; Grains</span><span class="dv">${tl(d.millets_grains)}</span></div>`:''}
+      ${d.food_dislikes?`<div class="dr"><span class="dk">Food Dislikes</span><span class="dv" style="color:#dc2626;">${escapeHtml(d.food_dislikes)}</span></div>`:''}
+    </div>
+    ${d.symptoms?`<div class="ds"><div class="dst">Symptoms</div>${tl(d.symptoms)}</div>`:''}
+    ${d.comments?`<div class="ds"><div class="dst">Comments</div><p style="background:var(--bg);padding:10px 12px;border-radius:8px;font-size:13px;color:#374151;white-space:pre-wrap;">${escapeHtml(d.comments)}</p></div>`:''}
+  `;
+
+  const footer = document.getElementById('modal-footer');
+  const alreadyDeleted = !!d.deletedByUser;
+  footer.innerHTML = `
+    <div class="modal-footer-left">
+      ${!alreadyDeleted ? `
+        <button class="btn-del-submission" onclick="adminSoftDelete('${userId}')" title="Mark as deleted (user-visible soft delete)">
+          🗑 Mark Deleted
+        </button>` : `
+        <button class="btn-del-submission" onclick="adminRestoreSubmission('${userId}')" title="Restore this submission">
+          ↩ Restore
+        </button>`
+      }
+      <button class="btn-del-permanent" onclick="adminHardDelete('${userId}')" title="Permanently erase from Firestore — cannot be undone">
+        ⚠ Delete Permanently
+      </button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-modal-close" style="background:var(--teal);color:#fff;border-color:var(--teal);" onclick="adminEditProfile('${userId}')">✏️ Edit Details</button>
+      <button class="btn-modal-close" onclick="closeDetailModal()">Close</button>
+    </div>
+  `;
+
+  document.getElementById('detail-modal').classList.add('open');
+};
+
+// ─── ADMIN DELETE ACTIONS ─────────────────────────────────
+window.adminSoftDelete = async function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) return;
+  const name = d.name || userId;
+  if (!confirm(`Mark "${name}" as deleted?\n\nThis moves it to the Deleted Profiles tab. The data is kept but the user won't see it.`)) return;
+  try {
+    await setDoc(doc(db, "submissions", userId), {
+      deletedByUser: true,
+      deletedAt: serverTimestamp(),
+      deletedByEmail: auth.currentUser?.email || 'admin',
+      deletedByAdmin: true
+    }, { merge: true });
+    allSubmissions[userId] = { ...d, deletedByUser: true, deletedByAdmin: true };
+    if (!deletedProfiles.find(p => p._id === userId)) {
+      deletedProfiles.push(allSubmissions[userId]);
+    }
+    if (d.accountUid && d._profileDocId) {
+      try { await deleteDoc(doc(db, "accounts", d.accountUid, "profiles", d._profileDocId)); } catch(e) {}
+    }
+    closeDetailModal();
+    await loadAllData();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.adminRestoreSubmission = async function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) return;
+  if (!confirm(`Restore "${d.name || userId}"?\n\nThis will make the profile active again.`)) return;
+  try {
+    await setDoc(doc(db, "submissions", userId), {
+      deletedByUser: false,
+      deletedAt: null,
+      deletedByAdmin: false
+    }, { merge: true });
+    allSubmissions[userId] = { ...d, deletedByUser: false };
+    deletedProfiles = deletedProfiles.filter(p => p._id !== userId);
+    closeDetailModal();
+    await loadAllData();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.adminHardDelete = async function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) return;
+  const name = d.name || userId;
+  const confirmed = confirm(`⚠️ PERMANENTLY DELETE "${name}"?\n\nThis cannot be undone. The submission and all its data will be erased from Firestore forever.\n\nType OK to confirm.`);
+  if (!confirmed) return;
+  try {
+    await deleteDoc(doc(db, "submissions", userId));
+    if (d.accountUid) {
+      const profileDocId = d._profileDocId || userId;
+      try { await deleteDoc(doc(db, "accounts", d.accountUid, "profiles", profileDocId)); } catch(e) {}
+    }
+    delete allSubmissions[userId];
+    deletedProfiles = deletedProfiles.filter(p => p._id !== userId);
+    orphanSubmissions = orphanSubmissions.filter(p => p._id !== userId);
+    accountsData.forEach(acct => {
+      acct.profiles = acct.profiles.filter(p => p.userId !== userId && p._profileDocId !== userId);
+    });
+    closeDetailModal();
+    renderCurrentTab();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.closeDetailModal = function() {
+  document.getElementById('detail-modal').classList.remove('open');
+};
+
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDetailModal();
+});
+
+// ─── ADMIN EDIT PROFILE ───────────────────────────────────
+window.adminEditProfile = function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) return;
+
+  const body = document.getElementById('modal-body');
+  const footer = document.getElementById('modal-footer');
+
+  const fi = (id, label, val, type='text') => `
+    <div class="fg" style="margin-bottom:10px;">
+      <label style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:4px;display:block;">${escapeHtml(label)}</label>
+      <input type="${type}" id="ae-${id}" value="${escapeHtml(val||'')}" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;background:#fff;outline:none;font-family:inherit;width:100%;" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'"/>
+    </div>`;
+
+  const fta = (id, label, val) => `
+    <div class="fg" style="margin-bottom:10px;">
+      <label style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:4px;display:block;">${escapeHtml(label)}</label>
+      <textarea id="ae-${id}" rows="2" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;background:#fff;outline:none;font-family:inherit;width:100%;resize:vertical;" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'">${escapeHtml(val||'')}</textarea>
+    </div>`;
+
+  const fsel = (id, label, val, options) => `
+    <div class="fg" style="margin-bottom:10px;">
+      <label style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:4px;display:block;">${escapeHtml(label)}</label>
+      <select id="ae-${id}" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;background:#fff;outline:none;font-family:inherit;width:100%;">
+        ${options.map(o => `<option value="${escapeHtml(o)}" ${val===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}
+      </select>
+    </div>`;
+
+  body.innerHTML = `
+    <div style="background:var(--teal-light);border:1.5px solid #c8ede9;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--teal-dark);font-weight:600;">
+      ✏️ Editing: <strong>${escapeHtml(d.name||userId)}</strong> — changes will be saved to Firestore and the user will see an "Admin updated" notice on their profile.
+    </div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--teal);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--teal-light);">Personal Info</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+      ${fi('name','Name',d.name)}
+      ${fi('age','Age',d.age,'number')}
+      ${fsel('gender','Gender',d.gender,['','Male','Female','Other'])}
+      ${fi('height_cm','Height (cm)',d.height_cm,'number')}
+      ${fi('weight_kg','Weight (kg)',d.weight_kg,'number')}
+      ${fi('waist_cm','Waist (cm)',d.waist_cm,'number')}
+      ${fi('neck_cm','Neck (cm)',d.neck_cm,'number')}
+      ${fi('hip_cm','Hip (cm)',d.hip_cm,'number')}
+      ${fi('phone','Phone',d.phone,'tel')}
+      ${fi('email','Email',d.email,'email')}
+    </div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--teal);margin:14px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--teal-light);">📊 BMI &amp; Weight Results</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+      ${fi('bmi','BMI',d.bmi)}
+      ${fi('bmi_category','BMI Category',d.bmi_category)}
+      ${fi('ideal_weight','Ideal Weight (kg)',d.ideal_weight)}
+      ${fi('ideal_range','Ideal Range (e.g. 55–74 kg)',d.ideal_range)}
+      ${fi('target_weight','Target Weight (kg)',d.target_weight)}
+      ${fi('weight_change','Weight to Change (kg)',d.weight_change)}
+      ${fsel('weight_direction','Weight Direction',d.weight_direction,['','loss','gain','maintain'])}
+    </div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--teal);margin:14px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--teal-light);">🔥 Calorie Breakdown</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+      ${fi('bmr','BMR (kcal/day)',d.bmr,'number')}
+      ${fi('maintenance_calories','Maintenance Calories (kcal)',d.maintenance_calories,'number')}
+      ${fi('daily_calories','Daily Calorie Target (kcal)',d.daily_calories,'number')}
+      ${fi('after_goal_calories','After-Goal Maintenance (kcal)',d.after_goal_calories,'number')}
+      ${fi('timeline_days','Timeline to Goal (days)',d.timeline_days,'number')}
+      ${fi('timeline_label','Timeline Label (e.g. 2 months 3 weeks)',d.timeline_label)}
+      ${fi('goal_rate','Goal Rate (kg/week, e.g. 0.5)',d.goal_rate)}
+      ${fi('goal_rate_label','Goal Rate Label (e.g. Standard Loss)',d.goal_rate_label)}
+      ${fi('goal_statement','Goal Statement',d.goal_statement)}
+    </div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--teal);margin:14px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--teal-light);">🧬 Body Fat</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+      ${fi('body_fat','Body Fat %',d.body_fat)}
+      ${fi('body_fat_category','Body Fat Category',d.body_fat_category)}
+    </div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--teal);margin:14px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--teal-light);">Diet &amp; Health</div>
+    ${fsel('diet_preference','Diet Preference',d.diet_preference,['','Vegetarian','Non-Vegetarian','Vegan','Eggetarian','Balanced'])}
+    ${fi('eating_window','Eating Window',d.eating_window)}
+    ${fi('num_curries','Curries Per Day',d.num_curries,'number')}
+    ${fta('meal_types','Meal Types (comma-separated)',d.meal_types)}
+    ${fta('health_conditions','Health Conditions (comma-separated)',d.health_conditions)}
+    ${fta('allergies','Allergies',d.allergies)}
+    ${fta('symptoms','Symptoms (comma-separated)',d.symptoms)}
+    ${fta('food_dislikes','Food Dislikes',d.food_dislikes)}
+    ${fta('comments','Comments / Notes',d.comments)}
+    <div id="ae-save-err" style="display:none;color:var(--red);font-size:12px;margin-top:8px;padding:8px 12px;background:var(--red-light);border-radius:8px;"></div>
+  `;
+
+  footer.innerHTML = `
+    <div class="modal-footer-left">
+      <button class="btn-del-submission" onclick="viewProfile('${userId}')">← Back</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <div id="ae-saving" style="display:none;font-size:13px;color:var(--teal);font-weight:600;align-self:center;">Saving…</div>
+      <button class="btn-modal-close" style="background:var(--teal);color:#fff;border-color:var(--teal);" onclick="adminSaveProfileEdits('${userId}')">💾 Save Changes</button>
+      <button class="btn-modal-close" onclick="closeDetailModal()">Cancel</button>
+    </div>
+  `;
+};
+
+window.adminSaveProfileEdits = async function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) return;
+
+  const gv = id => { const el = document.getElementById('ae-'+id); return el ? el.value.trim() : undefined; };
+  const errEl = document.getElementById('ae-save-err');
+  const savingEl = document.getElementById('ae-saving');
+  if (errEl) errEl.style.display = 'none';
+  if (savingEl) savingEl.style.display = 'inline-block';
+
+  const updates = {
+    name:                 gv('name'),
+    age:                  gv('age'),
+    gender:               gv('gender'),
+    height_cm:            gv('height_cm'),
+    weight_kg:            gv('weight_kg'),
+    waist_cm:             gv('waist_cm'),
+    neck_cm:              gv('neck_cm'),
+    hip_cm:               gv('hip_cm'),
+    phone:                gv('phone'),
+    email:                gv('email'),
+    // BMI & Weight
+    bmi:                  gv('bmi'),
+    bmi_category:         gv('bmi_category'),
+    ideal_weight:         gv('ideal_weight'),
+    ideal_range:          gv('ideal_range'),
+    target_weight:        gv('target_weight'),
+    weight_change:        gv('weight_change'),
+    weight_direction:     gv('weight_direction'),
+    // Calories
+    bmr:                  gv('bmr'),
+    maintenance_calories: gv('maintenance_calories'),
+    daily_calories:       gv('daily_calories'),
+    after_goal_calories:  gv('after_goal_calories'),
+    timeline_days:        gv('timeline_days'),
+    timeline_label:       gv('timeline_label'),
+    goal_rate:            gv('goal_rate'),
+    goal_rate_label:      gv('goal_rate_label'),
+    goal_statement:       gv('goal_statement'),
+    // Body fat
+    body_fat:             gv('body_fat'),
+    body_fat_category:    gv('body_fat_category'),
+    // Diet
+    diet_preference:      gv('diet_preference'),
+    eating_window:        gv('eating_window'),
+    num_curries:          gv('num_curries'),
+    meal_types:           gv('meal_types'),
+    health_conditions:    gv('health_conditions'),
+    allergies:            gv('allergies'),
+    symptoms:             gv('symptoms'),
+    food_dislikes:        gv('food_dislikes'),
+    comments:             gv('comments'),
+    adminUpdatedAt:       serverTimestamp(),
+    adminUpdatedBy:       auth.currentUser?.email || 'admin',
+  };
+
+  // Remove undefined keys
+  Object.keys(updates).forEach(k => { if (updates[k] === undefined) delete updates[k]; });
+
+  try {
+    await setDoc(doc(db, "submissions", userId), updates, { merge: true });
+
+    // Also update the profile doc in all matching accounts so the chip shows the admin-updated dot
+    if (d.accountUid) {
+      try {
+        const profileDocId = d._profileDocId || userId;
+        await setDoc(doc(db, "accounts", d.accountUid, "profiles", profileDocId), {
+          adminUpdatedAt: serverTimestamp(),
+          name: updates.name || d.name,
+        }, { merge: true });
+      } catch(e) { console.warn('Could not update profile doc:', e); }
+    } else {
+      // Try to find account by scanning accountsData
+      for (const acct of accountsData) {
+        const pDoc = acct.profiles.find(p => (p.userId || p._profileDocId) === userId);
+        if (pDoc) {
+          try {
+            await setDoc(doc(db, "accounts", acct.uid, "profiles", pDoc._profileDocId || userId), {
+              adminUpdatedAt: serverTimestamp(),
+              name: updates.name || d.name,
+            }, { merge: true });
+          } catch(e) {}
+          break;
+        }
+      }
+    }
+
+    // Update local data store
+    allSubmissions[userId] = { ...d, ...updates };
+
+    if (savingEl) savingEl.style.display = 'none';
+    // Show success then reopen profile view
+    const footer = document.getElementById('modal-footer');
+    if (footer) {
+      const ok = document.createElement('div');
+      ok.style.cssText = 'font-size:13px;color:#065f46;background:#ecfdf5;padding:8px 14px;border-radius:8px;font-weight:600;';
+      ok.textContent = '✅ Profile updated successfully!';
+      footer.prepend(ok);
+      setTimeout(() => { viewProfile(userId); }, 1500);
+    }
+  } catch(e) {
+    if (savingEl) savingEl.style.display = 'none';
+    if (errEl) { errEl.textContent = 'Error saving: ' + e.message; errEl.style.display = 'block'; }
+  }
+};
+
+// ─── MESSAGES ─────────────────────────────────────────────
+let allMessages = [];
+let msgFilterAccount = 'all';
+
+async function loadMessages() {
+  try {
+    const snap = await getDocs(query(collection(db, "adminMessages"), orderBy("sentAt", "desc")));
+    allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    for (const m of allMessages) {
+      if (m.toUid && !m._inboxId) {
+        try {
+          const inboxSnap = await getDocs(collection(db, "messages", m.toUid, "inbox"));
+          const match = inboxSnap.docs.find(d => {
+            const data = d.data();
+            return data.subject === m.subject && data.sentBy === m.sentBy && data.body === m.body;
+          });
+          if (match) m._inboxId = match.id;
+        } catch(e) {}
+      }
+    }
+  } catch(e) { allMessages = []; }
+}
+
+function renderMessages() {
+  const area = document.getElementById('content-area');
+  const accountOptions = accountsData.map(a =>
+    `<option value="${escapeHtml(a.uid)}">${escapeHtml(a.email)}</option>`
+  ).join('');
+  
+  area.innerHTML = `
+    <div class="msg-compose">
+      <h3>📨 Send Message to User</h3>
+      <p>Messages are sent to an account. Since one account can have multiple profiles, you can optionally tag a specific profile so the user knows which one it's about.</p>
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Select Account</label>
+      <select class="msg-target-select" id="msg-acct-select" onchange="onMsgAccountChange()">
+        <option value="">— Choose an account —</option>
+        ${accountOptions}
+      </select>
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Tag a Specific Profile (optional)</label>
+      <select class="msg-profile-select" id="msg-profile-select">
+        <option value="">— All profiles / General message —</option>
+      </select>
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Subject</label>
+      <input type="text" class="msg-subject-input" id="msg-subject" placeholder="e.g. Your nutrition plan is ready"/>
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Message</label>
+      <textarea class="msg-body-input" id="msg-body" placeholder="Write your message to the user…"></textarea>
+      <button class="btn-send-msg" onclick="sendAdminMessage()">Send Message ➤</button>
+      <div class="msg-sent-ok" id="msg-sent-ok">✅ Message sent successfully!</div>
+    </div>
+    <div class="msg-history">
+      <h3>📋 Sent Messages</h3>
+      <div class="msg-history-sub">All messages sent from the admin to users.</div>
+      <div id="msg-history-list"><div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Loading messages…</div></div>
+    </div>
+  `;
+  
+  loadMessages().then(() => renderMessageHistory());
+}
+
+window.onMsgAccountChange = function() {
+  const uid = document.getElementById('msg-acct-select').value;
+  const profileSel = document.getElementById('msg-profile-select');
+  if (!uid) {
+    profileSel.innerHTML = '<option value="">— All profiles / General message —</option>';
+    profileSel.classList.remove('visible');
+    return;
+  }
+  const acct = accountsData.find(a => a.uid === uid);
+  if (!acct || !acct.profiles.length) {
+    profileSel.innerHTML = '<option value="">— No profiles found —</option>';
+    profileSel.classList.remove('visible');
+    return;
+  }
+  profileSel.innerHTML = '<option value="">— All profiles / General message —</option>' +
+    acct.profiles.map(p => {
+      const sub = allSubmissions[p.userId] || {};
+      const name = p.name || sub.name || p.userId;
+      return `<option value="${escapeHtml(p.userId)}">${escapeHtml(name)}</option>`;
+    }).join('');
+  profileSel.classList.add('visible');
+};
+
+window.sendAdminMessage = async function() {
+  const uid = document.getElementById('msg-acct-select').value;
+  const profileId = document.getElementById('msg-profile-select').value;
+  const subject = document.getElementById('msg-subject').value.trim();
+  const body = document.getElementById('msg-body').value.trim();
+  if (!uid) { alert('Please select an account to send to.'); return; }
+  if (!subject) { alert('Please enter a subject.'); return; }
+  if (!body) { alert('Please enter a message.'); return; }
+  const acct = accountsData.find(a => a.uid === uid);
+  const toEmail = acct ? acct.email : uid;
+  let profileName = '';
+  if (profileId) {
+    const p = acct?.profiles?.find(pr => pr.userId === profileId);
+    const sub = allSubmissions[profileId] || {};
+    profileName = p?.name || sub?.name || profileId;
+  }
+  try {
+    const msgData = {
+      toUid: uid, toEmail, profileId: profileId || null, profileName: profileName || null,
+      subject, body, sentAt: serverTimestamp(), sentBy: auth.currentUser?.email || 'admin', read: false
+    };
+    await addDoc(collection(db, "adminMessages"), msgData);
+    await addDoc(collection(db, "messages", uid, "inbox"), msgData);
+    document.getElementById('msg-subject').value = '';
+    document.getElementById('msg-body').value = '';
+    document.getElementById('msg-acct-select').value = '';
+    document.getElementById('msg-profile-select').innerHTML = '<option value="">— All profiles / General message —</option>';
+    document.getElementById('msg-profile-select').classList.remove('visible');
+    const ok = document.getElementById('msg-sent-ok');
+    ok.style.display = 'block';
+    setTimeout(() => ok.style.display = 'none', 3000);
+    await loadMessages();
+    renderMessageHistory();
+  } catch(e) { alert('Error sending message: ' + e.message); }
+};
+
+function renderMessageHistory() {
+  const list = document.getElementById('msg-history-list');
+  if (!list) return;
+  if (allMessages.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px;">No messages sent yet.</div>`;
+    return;
+  }
+  const accounts = [...new Set(allMessages.map(m => m.toEmail))];
+  const filterBtns = `
+    <div class="msg-filter-row">
+      <button class="msg-filter-btn ${msgFilterAccount==='all'?'active':''}" onclick="setMsgFilter('all')">All</button>
+      ${accounts.map(e => `<button class="msg-filter-btn ${msgFilterAccount===e?'active':''}" onclick="setMsgFilter('${escapeHtml(e)}')">${escapeHtml(e)}</button>`).join('')}
+    </div>
+  `;
+  const filtered = msgFilterAccount === 'all' ? allMessages : allMessages.filter(m => m.toEmail === msgFilterAccount);
+  list.innerHTML = filterBtns + (filtered.length === 0
+    ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No messages for this account.</div>`
+    : filtered.map(m => `
+      <div class="msg-item">
+        <div class="msg-item-head">
+          <div class="msg-item-to">To: ${escapeHtml(m.toEmail||m.toUid)}</div>
+          <div class="msg-item-time">${formatTs(m.sentAt)}</div>
+        </div>
+        ${m.profileName ? `<div class="msg-item-profile-tag">👤 Profile: ${escapeHtml(m.profileName)}</div>` : ''}
+        <div class="msg-item-subject">${escapeHtml(m.subject)}</div>
+        <div class="msg-item-body">${escapeHtml(m.body)}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="msg-delete-btn" onclick="deleteAdminMessage('${m.id}','${escapeHtml(m.toUid||'')}','${escapeHtml(m._inboxId||'')}')">🗑 Delete (Both)</button>
+          ${m._inboxId ? `<button class="msg-delete-btn" style="border-color:#f59e0b;color:#92400e;background:#fffbeb;" onclick="deleteInboxMessage('${escapeHtml(m.toUid||'')}','${escapeHtml(m._inboxId)}')">📥 Remove from Inbox Only</button>` : ''}
+        </div>
+      </div>
+    `).join(''));
+}
+
+window.setMsgFilter = function(val) {
+  msgFilterAccount = val;
+  renderMessageHistory();
+};
+
+window.deleteAdminMessage = async function(msgId, toUid, inboxMsgId) {
+  if (!confirm('Delete this message?\n\nThis will remove it from admin history AND the user\'s inbox.')) return;
+  try {
+    await deleteDoc(doc(db, "adminMessages", msgId));
+    if (toUid && inboxMsgId) {
+      try { await deleteDoc(doc(db, "messages", toUid, "inbox", inboxMsgId)); } catch(e) {}
+    }
+    allMessages = allMessages.filter(m => m.id !== msgId);
+    renderMessageHistory();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.deleteInboxMessage = async function(toUid, inboxMsgId) {
+  if (!confirm('Delete this message from the user\'s inbox only?\n(Admin history is kept.)')) return;
+  try {
+    await deleteDoc(doc(db, "messages", toUid, "inbox", inboxMsgId));
+    const m = allMessages.find(x => x._inboxId === inboxMsgId);
+    if (m) m._inboxDeleted = true;
+    renderMessageHistory();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+// ─── ADMIN COMMENTS ────────────────────────────────────────
+// Cache for comment replies loaded from Firestore
+let _commentRepliesCache = {};
+
+async function renderAdminComments() {
+  const area = document.getElementById('content-area');
+  area.innerHTML = `<div class="loading"><div class="spinner"></div>Loading comments…</div>`;
+  
+  let comments = [];
+  try {
+    const snap = await getDocs(query(collection(db, "comments"), orderBy("submittedAt", "desc")));
+    snap.forEach(d => comments.push({ id: d.id, ...d.data() }));
+  } catch(e) {
+    try {
+      const snap2 = await getDocs(collection(db, "comments"));
+      snap2.forEach(d => comments.push({ id: d.id, ...d.data() }));
+      comments.sort((a,b) => (b.submittedAt?.seconds||0) - (a.submittedAt?.seconds||0));
+    } catch(e2) { comments = []; }
+  }
+
+  // Load all existing replies for these comments
+  _commentRepliesCache = {};
+  for (const c of comments) {
+    try {
+      const rSnap = await getDocs(query(collection(db, "comments", c.id, "adminReplies"), orderBy("sentAt", "desc")));
+      _commentRepliesCache[c.id] = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch(e) {
+      _commentRepliesCache[c.id] = [];
+    }
+  }
+
+  // Build account options for reply dropdowns
+  const accountOptions = accountsData.map(a =>
+    `<option value="${escapeHtml(a.uid)}|${escapeHtml(a.email)}">${escapeHtml(a.email)}</option>`
+  ).join('');
+
+  area.innerHTML = `
+    <div class="settings-section">
+      <h3>💬 User Comments & Queries</h3>
+      <p>All comments and queries submitted by users. You can reply directly to a user's inbox or delete a comment.</p>
+      ${comments.length === 0
+        ? `<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px;">No comments found in Firestore.<br/><small style="font-size:11px;">Note: Comments are stored in the <code>comments</code> Firestore collection when submitted with Firestore integration.</small></div>`
+        : comments.map(c => {
+            const initials = (c.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+            const existingReplies = _commentRepliesCache[c.id] || [];
+            const repliesHtml = existingReplies.length > 0 ? `
+              <div class="cmt-admin-replies">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--teal-dark);margin-bottom:6px;">↩ Admin Replies (${existingReplies.length})</div>
+                ${existingReplies.map(r => `
+                  <div class="cmt-admin-reply-item" id="reply-item-${r.id}">
+                    <button class="cmt-admin-reply-del" onclick="deleteCommentReply('${c.id}','${r.id}')">✕</button>
+                    <div class="cmt-admin-reply-header">
+                      <span class="cmt-admin-reply-by">Admin · ${escapeHtml(r.sentBy||'admin')}</span>
+                      <span class="cmt-admin-reply-time">${formatTs(r.sentAt)}</span>
+                    </div>
+                    <div class="cmt-admin-reply-subj">${escapeHtml(r.subject||'Re: Your query')}</div>
+                    <div class="cmt-admin-reply-body">${escapeHtml(r.body||'')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '';
+
+            return `
+              <div class="cmt-item" id="cmt-${c.id}" data-email="${escapeHtml(c.email||c.contact||'')}" data-contact="${escapeHtml(c.contact||c.email||'')}" data-phone="${escapeHtml(c.phone||'')}" data-account-uid="${escapeHtml(c.accountUid||'')}">
+                <div class="cmt-head">
+                  <div class="cmt-meta">
+                    <div class="cmt-av">${initials}</div>
+                    <div>
+                      <div class="cmt-name">${escapeHtml(c.name||'Anonymous')}</div>
+                      ${c.phone?`<div class="cmt-phone">📞 ${escapeHtml(c.phone)}</div>`:''}
+                      ${c.contact?`<div class="cmt-phone">📬 ${escapeHtml(c.contact)}</div>`:''}
+                    </div>
+                  </div>
+                  <div class="cmt-time">${c.timestamp||formatTs(c.submittedAt)||'—'}</div>
+                </div>
+                ${c.category?`<div class="cmt-cat">${escapeHtml(c.category)}</div>`:''}
+                <div class="cmt-text">${escapeHtml(c.query||c.text||'(no content)')}</div>
+                ${repliesHtml}
+                <div class="cmt-actions">
+                  <button class="cmt-reply-btn" onclick="toggleReplyBox('${c.id}')">↩ Reply</button>
+                  <button class="cmt-del-btn" onclick="deleteComment('${c.id}')">🗑 Delete</button>
+                </div>
+
+                <!-- Inline Reply Box -->
+                <div class="cmt-reply-box" id="reply-box-${c.id}">
+                  <div class="cmt-reply-label">Reply to this comment</div>
+                  <div class="cmt-reply-to">
+                    💬 "${escapeHtml((c.query||c.text||'').slice(0,80))}${(c.query||c.text||'').length>80?'…':''}"
+                  </div>
+                  <label style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Send reply to account</label>
+                  <select class="cmt-reply-account-select" id="reply-acct-${c.id}">
+                    <option value="">— Select user account to send to inbox —</option>
+                    ${accountOptions}
+                  </select>
+                  <label style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Subject</label>
+                  <input type="text" class="cmt-reply-subject" id="reply-subj-${c.id}" placeholder="Re: Your query" value="Re: Your query"/>
+                  <label style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);display:block;margin-bottom:5px;">Message</label>
+                  <textarea class="cmt-reply-textarea" id="reply-body-${c.id}" placeholder="Write your reply…"></textarea>
+                  <div class="cmt-reply-actions">
+                    <button class="cmt-reply-send" onclick="sendCommentReply('${c.id}')">Send Reply ➤</button>
+                    <button class="cmt-reply-cancel" onclick="toggleReplyBox('${c.id}')">Cancel</button>
+                    <span class="cmt-reply-ok" id="reply-ok-${c.id}">✅ Reply sent!</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')
+      }
+    </div>
+  `;
+}
+
+// Toggle the inline reply box open/closed
+window.toggleReplyBox = function(commentId) {
+  const box = document.getElementById(`reply-box-${commentId}`);
+  if (!box) return;
+  box.classList.toggle('open');
+  if (box.classList.contains('open')) {
+    // Auto-select the matching account from the comment's stored email/contact
+    const cmtEl = document.getElementById(`cmt-${commentId}`);
+    if (cmtEl) {
+      // Auto-select account from data attributes on the comment element
+      const sel = document.getElementById(`reply-acct-${commentId}`);
+      if (sel) {
+        const commentAccountUid = cmtEl.dataset.accountUid || '';
+        const commentEmail = cmtEl.dataset.email || '';
+        const commentContact = cmtEl.dataset.contact || '';
+        const commentPhone = cmtEl.dataset.phone || '';
+
+        let matchedAcct = null;
+
+        // 1st priority: match by accountUid stored in comment doc
+        if (commentAccountUid) {
+          matchedAcct = accountsData.find(a => a.uid === commentAccountUid);
+        }
+
+        // 2nd priority: match by email/contact if it looks like an email
+        if (!matchedAcct) {
+          const needle = (commentEmail || commentContact || '').toLowerCase().trim();
+          if (needle.includes('@')) {
+            matchedAcct = accountsData.find(a => a.email && a.email.toLowerCase() === needle);
+          }
+        }
+
+        if (matchedAcct) {
+          const optionValue = `${matchedAcct.uid}|${matchedAcct.email}`;
+          for (const opt of sel.options) {
+            if (opt.value === optionValue) {
+              sel.value = optionValue;
+              break;
+            }
+          }
+        }
+      }
+    }
+    setTimeout(() => box.querySelector('textarea')?.focus(), 100);
+  }
+};
+
+// Send a reply: writes to user's inbox AND saves under comments/{id}/adminReplies
+window.sendCommentReply = async function(commentId) {
+  const acctVal = document.getElementById(`reply-acct-${commentId}`)?.value;
+  const subject = document.getElementById(`reply-subj-${commentId}`)?.value.trim();
+  const body = document.getElementById(`reply-body-${commentId}`)?.value.trim();
+
+  if (!acctVal) { alert('Please select a user account to send the reply to.'); return; }
+  if (!subject) { alert('Please enter a subject.'); return; }
+  if (!body) { alert('Please enter a reply message.'); return; }
+
+  const [toUid, toEmail] = acctVal.split('|');
+
+  try {
+    const replyData = {
+      toUid,
+      toEmail,
+      subject,
+      body,
+      sentAt: serverTimestamp(),
+      sentBy: auth.currentUser?.email || 'admin',
+      commentId,
+      type: 'comment_reply',
+      read: false
+    };
+
+    // 1. Write to user's inbox
+    await addDoc(collection(db, "messages", toUid, "inbox"), replyData);
+    // 2. Also write to adminMessages for history tracking
+    await addDoc(collection(db, "adminMessages"), replyData);
+    // 3. Save a copy under the comment itself for the admin reply thread view
+    await addDoc(collection(db, "comments", commentId, "adminReplies"), replyData);
+
+    // Show success feedback
+    const okEl = document.getElementById(`reply-ok-${commentId}`);
+    if (okEl) { okEl.style.display = 'inline-block'; setTimeout(() => okEl.style.display = 'none', 3000); }
+
+    // Clear the form fields
+    const bodyEl = document.getElementById(`reply-body-${commentId}`);
+    if (bodyEl) bodyEl.value = '';
+
+    // Refresh to show new reply under the comment
+    await renderAdminComments();
+  } catch(e) { alert('Error sending reply: ' + e.message); }
+};
+
+// Delete a previously sent admin reply from the thread
+window.deleteCommentReply = async function(commentId, replyId) {
+  if (!confirm('Delete this reply?\n\nThis will remove it from the admin thread AND from the user\'s inbox.')) return;
+  try {
+    // Get the reply data first so we know the toUid and inbox message id
+    const replyRef = doc(db, "comments", commentId, "adminReplies", replyId);
+    const replySnap = await getDoc(replyRef);
+    const replyData = replySnap.exists() ? replySnap.data() : null;
+
+    // 1. Delete from admin reply thread
+    await deleteDoc(replyRef);
+
+    // 2. Delete matching message from user's inbox
+    if (replyData?.toUid) {
+      try {
+        // The inbox doc was created with the same data; find by commentId + type
+        const inboxSnap = await getDocs(query(
+          collection(db, "messages", replyData.toUid, "inbox"),
+          where("commentId", "==", commentId),
+          where("type", "==", "comment_reply")
+        ));
+        for (const d of inboxSnap.docs) {
+          // Match by subject+body to avoid deleting wrong message if multiple replies
+          const dd = d.data();
+          if (dd.subject === replyData.subject && dd.body === replyData.body) {
+            await deleteDoc(d.ref);
+          }
+        }
+      } catch(inboxErr) {
+        console.warn('Could not delete inbox copy:', inboxErr);
+      }
+    }
+
+    // Remove from UI
+    const item = document.getElementById(`reply-item-${replyId}`);
+    if (item) item.remove();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+// ─── EXCEL DOWNLOAD HELPERS ───────────────────────────────
+
+// All fields we capture, in display order
+const PROFILE_FIELDS = [
+  ['userId',              'User ID'],
+  ['timestamp',           'Submitted'],
+  ['name',                'Name'],
+  ['age',                 'Age'],
+  ['gender',              'Gender'],
+  ['height_cm',           'Height (cm)'],
+  ['weight_kg',           'Weight (kg)'],
+  ['activity',            'Activity Level'],
+  ['waist_cm',            'Waist (cm)'],
+  ['hip_cm',              'Hip (cm)'],
+  ['neck_cm',             'Neck (cm)'],
+  ['pregnant_lactating',  'Pregnant / Lactating'],
+  ['phone',               'Phone'],
+  ['email',               'Email'],
+  ['bmi',                 'BMI'],
+  ['bmi_category',        'BMI Category'],
+  ['body_fat',            'Body Fat %'],
+  ['body_fat_category',   'Body Fat Category'],
+  ['bmr',                 'BMR (kcal/day)'],
+  ['maintenance_calories','Maintenance Calories'],
+  ['daily_calories',      'Daily Calorie Target'],
+  ['ideal_weight',        'Ideal Weight (kg)'],
+  ['ideal_range',         'Ideal Weight Range'],
+  ['target_weight',       'Target Weight (kg)'],
+  ['weight_change',       'Weight to Change'],
+  ['goal_rate',           'Goal Rate (kg/wk)'],
+  ['goal_rate_label',     'Goal Rate Label'],
+  ['timeline_days',       'Timeline (days)'],
+  ['timeline_label',      'Timeline Label'],
+  ['health_conditions',   'Health Conditions'],
+  ['allergies',           'Allergies'],
+  ['diet_preference',     'Diet Preference'],
+  ['meals_per_day',       'Meals Per Day'],
+  ['num_curries',         'Curries Per Day'],
+  ['meal_types',          'Meal Types'],
+  ['eating_window',       'Eating Window'],
+  ['morning_drinks',      'Morning Drinks'],
+  ['nuts_seeds',          'Nuts & Seeds'],
+  ['fruits',              'Fruits'],
+  ['vegetables',          'Vegetables'],
+  ['food_dislikes',       'Food Dislikes'],
+  ['symptoms',            'Symptoms'],
+  ['comments',            'Comments'],
+  ['whatsapp_consent',    'WhatsApp Consent'],
+  ['accountUid',          'Account UID'],
+  ['forSelf',             'For Self?'],
+  ['relName',             'Member Name'],
+  ['relation',            'Relation'],
+];
+
+function safeVal(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (v && typeof v === 'object' && v.seconds) return new Date(v.seconds * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+  return String(v);
+}
+
+// Download single profile — VERTICAL layout (Field | Value)
+window.downloadProfileExcel = function(userId) {
+  const d = allSubmissions[userId];
+  if (!d) { alert('Profile not found'); return; }
+
+  const wb = XLSX.utils.book_new();
+  const rows = [['Field', 'Value']];
+  for (const [key, label] of PROFILE_FIELDS) {
+    rows.push([label, safeVal(d[key])]);
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // Column widths
+  ws['!cols'] = [{ wch: 28 }, { wch: 48 }];
+
+  // Style header row (SheetJS CE doesn't support cell styles, but we set freeze)
+  ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Profile');
+
+  const fileName = `NutriPlan_${(d.name || 'Profile').replace(/\s+/g, '_')}_${userId.slice(0,6)}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+};
+
+// Download ALL active profiles — HORIZONTAL layout (one row per profile)
+window.downloadAllProfiles = function() {
+  const activeProfiles = Object.values(allSubmissions).filter(s => !s.deletedByUser);
+  if (activeProfiles.length === 0) { alert('No active profiles to download.'); return; }
+
+  const headers = PROFILE_FIELDS.map(([, label]) => label);
+  const rows = [headers];
+
+  for (const d of activeProfiles) {
+    rows.push(PROFILE_FIELDS.map(([key]) => safeVal(d[key])));
+  }
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // Auto column widths based on content
+  const colWidths = headers.map((h, ci) => {
+    const maxLen = rows.reduce((m, r) => Math.max(m, String(r[ci] || '').length), h.length);
+    return { wch: Math.min(maxLen + 2, 50) };
+  });
+  ws['!cols'] = colWidths;
+  ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+  XLSX.utils.book_append_sheet(wb, ws, 'All Profiles');
+
+  const ts = new Date().toLocaleDateString('en-IN').replace(/\//g, '-');
+  XLSX.writeFile(wb, `NutriPlan_AllProfiles_${ts}.xlsx`);
+};
+
+window.deleteComment = async function(id) {
+  if (!confirm('Permanently delete this comment?')) return;
+  try {
+    await deleteDoc(doc(db, "comments", id));
+    renderAdminComments();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+// ─── HELPERS ──────────────────────────────────────────────
+function escapeHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatTs(ts) {
+  if (!ts) return '—';
+  try {
+    if (ts.toDate) return ts.toDate().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+    if (ts.seconds) return new Date(ts.seconds*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+    return String(ts);
+  } catch { return String(ts); }
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>
